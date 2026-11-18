@@ -102,6 +102,7 @@ function renderMode() {
 }
 
 function renderAll() {
+  renderPos();
   renderMode();
   fillInputs();
   renderServers();
@@ -362,6 +363,23 @@ function wirePhoto(inputSel, boxSel, scanFn, group, mapping, { requireConfirmed 
   });
   $(boxSel).querySelector('img').addEventListener('click', e => e.target.classList.toggle('big'));
 }
+
+// ---------- POS close checklist (ticks saved per date on this phone) ----------
+
+const posKey = () => `closing:pos:${state.date}`;
+function renderPos() {
+  const done = store.get(posKey()) || [];
+  document.querySelectorAll('[data-pos]').forEach(cb => { cb.checked = done.includes(+cb.dataset.pos); });
+  const total = document.querySelectorAll('[data-pos]').length;
+  $('#posProgress').textContent = done.length ? `${done.length} of ${total} steps done` : `${total} steps · tap to open`;
+}
+$('#posGuide').addEventListener('change', e => {
+  if (!e.target.dataset.pos) return;
+  const done = [...document.querySelectorAll('[data-pos]:checked')].map(cb => +cb.dataset.pos);
+  store.set(posKey(), done);
+  renderPos();
+});
+$('#posReset').addEventListener('click', () => { store.del(posKey()); renderPos(); });
 
 // ---------- init ----------
 
