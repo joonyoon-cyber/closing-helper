@@ -22,7 +22,7 @@ const LUNCH_INPUTS = LUNCH_ROWS.flat();
 const SHARES = [[100, 'Full'], [70, '70%'], [50, '50%'], [30, '30%']];
 const hrsText = h => String(Math.round(h * 100) / 100);
 
-const SERVER_NAMES = ['Aiden', 'Arllany', 'Jeisler', 'Lisbeth', 'Nathalie', 'Skye', 'Vanessa', 'Zuleyma'];
+const SERVER_NAMES = ['Aiden K.', 'Aiden McF', 'Arllany', 'Jeisler', 'Joselyn', 'Lisbeth', 'Nathalie', 'Skye', 'Vanessa', 'Zuleyma'];
 
 const today = () => {
   const d = new Date();
