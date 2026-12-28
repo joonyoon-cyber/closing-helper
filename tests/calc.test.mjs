@@ -70,6 +70,21 @@ test('same hours for everyone splits evenly per person', () => {
   assert.deepEqual(s.rows.map(r => r.tip), [34091, 34091, 34093]);
 });
 
+test('trainee hours count at their share', () => {
+  const s = splitTips(100000, [{ name: 'A', hours: 5 }, { name: 'B', hours: 5 }, { name: 'T', hours: 5, share: 30 }]);
+  // weighted hours: 5 + 5 + 1.5 = 11.5 -> rate 86.95
+  assert.equal(s.rate, 8695);
+  assert.equal(s.totalHours, 11.5);
+  assert.deepEqual(s.rows.map(r => r.tip), [43475, 43475, 13050]);
+  assert.equal(s.rows.reduce((a, r) => a + r.tip, 0), 100000);
+});
+
+test('full and trainee with the same hours are not grouped together', () => {
+  const s = splitTips(50000, [{ name: 'A', hours: 4, share: 50 }, { name: 'B', hours: 4, share: 50 }, { name: 'C', hours: 4 }]);
+  assert.equal(s.rows[0].tip, s.rows[1].tip);
+  assert.equal(s.rows.reduce((a, r) => a + r.tip, 0), 50000);
+});
+
 test('single lunch server gets everything', () => {
   const s = splitTips(31111, [{ name: 'Server A', hours: '' }]);
   assert.deepEqual(s.rows.map(r => r.tip), [31111]);

@@ -21,20 +21,23 @@ const z = v => v ?? 0;
 
 // Splits tips the way the envelopes do: the hourly rate is cut to whole
 // cents (1,660.03 / 19.5 hrs = 85.12) and each server gets hours x rate.
-// The few cents left over from rounding go to a server whose hours nobody
-// else has, so servers with the same hours always get the same tips. If
-// everyone shares hours with someone, the leftover is spread over the last
-// server's same-hours group, and only an unavoidable cent or two can differ.
-// No hours entered means an even split per person.
+// Trainees count at a share of a full server (30%, 50%, 70%): 5 hrs at 30%
+// counts as 1.5 hrs. The few cents left over from rounding go to a server
+// whose (weighted) hours nobody else has, so servers with the same hours and
+// share always get the same tips. If everyone matches someone, the leftover
+// is spread over the last server's group, and only an unavoidable cent or two
+// can differ. No hours entered means an even split per person (by share).
 export function splitTips(totalCents, servers) {
   const rows = (servers || []).filter(s => (s.name && s.name.trim()) || Number(s.hours) > 0);
   if (!rows.length || totalCents === null) return { rate: null, rows: [], equal: false };
   const hrs = rows.map(s => Number(s.hours) || 0);
+  const shares = rows.map(s => Number(s.share) || 100);
   const noHours = hrs.every(h => h === 0);
-  const weights = noHours ? rows.map(() => 1) : hrs;
+  // Integer weights in (hundredths of an hour) x (percent): no float drift.
+  const weights = rows.map((s, i) => Math.round((noHours ? 1 : hrs[i]) * 100) * shares[i]);
   const sumW = weights.reduce((a, b) => a + b, 0);
-  const rate = Math.floor(totalCents / sumW);
-  const tips = weights.map(w => Math.round(w * rate));
+  const rate = Math.floor(totalCents * 10000 / sumW); // cents per full-server hour
+  const tips = weights.map(w => Math.round(w * rate / 10000));
   const leftover = totalCents - tips.reduce((a, b) => a + b, 0);
 
   const groupOf = i => weights.map((w, j) => j).filter(j => weights[j] === weights[i]);
@@ -48,12 +51,15 @@ export function splitTips(totalCents, servers) {
   const out = rows.map((s, i) => ({
     name: s.name || '',
     hours: noHours ? null : hrs[i],
+    share: shares[i],
+    weighted: weights[i] / 10000,
     base: tips[i],
     extra: extra[i],
     tip: tips[i] + extra[i],
   }));
-  const equal = noHours || hrs.every(h => h === hrs[0]);
-  return { rate, rows: out, equal, noHours, leftover, totalHours: noHours ? null : sumW };
+  const equal = weights.every(w => w === weights[0]);
+  const trainees = shares.some(x => x !== 100);
+  return { rate, rows: out, equal, noHours, trainees, leftover, totalHours: noHours ? null : sumW / 10000 };
 }
 
 // Card money on the receipt = Credit Card + other payments (Offline C.C., Debit,

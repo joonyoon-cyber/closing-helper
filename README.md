@@ -56,7 +56,9 @@ receipt line E by exactly the gift card sales, which is also expected.
 10. All-day sales = dinner total + lunch total (must equal receipt line E)
 11. Hourly rate = all dinner tips ÷ total hours, cut to whole cents
     (1,131.96 ÷ 19.5 = 58.04)
-12. Each server = hours × rate. The few cents left over from rounding go to
+12. Each server = hours × rate. A trainee's hours count at their share
+    (30% / 50% / 70%): 5 hrs at 30% = 1.5 hrs, and the rate is total tips ÷
+    everyone's counted hours. The few cents left over from rounding go to
     a server whose hours nobody else has, so servers with the same hours get
     the same tips. If everyone shares hours with someone (e.g. all equal), the
     leftover is spread over one same-hours group and only an unavoidable cent
